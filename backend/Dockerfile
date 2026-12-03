@@ -4,6 +4,8 @@ COPY pom.xml .
 COPY identity-service/pom.xml identity-service/pom.xml
 COPY identity-service/src identity-service/src
 RUN mvn -B -pl identity-service -am package -DskipTests
+RUN jar tf /workspace/identity-service/target/identity-service-*.jar | grep -q '^BOOT-INF/' || \
+    (echo "Build did not produce an executable Spring Boot JAR" >&2; exit 1)
 
 FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
