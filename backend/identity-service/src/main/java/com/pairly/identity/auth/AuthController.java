@@ -29,18 +29,21 @@ public class AuthController {
     private final RefreshTokenService refreshTokens;
     private final long refreshTtlSeconds;
     private final boolean refreshCookieSecure;
+    private final String refreshCookieSameSite;
 
     public AuthController(
             AuthService authService,
             UserAccountRepository users,
             RefreshTokenService refreshTokens,
             @Value("${security.jwt.refresh-ttl-seconds:2592000}") long refreshTtlSeconds,
-            @Value("${app.auth.refresh-cookie-secure:true}") boolean refreshCookieSecure) {
+            @Value("${app.auth.refresh-cookie-secure:true}") boolean refreshCookieSecure,
+            @Value("${app.auth.refresh-cookie-same-site:Lax}") String refreshCookieSameSite) {
         this.authService = authService;
         this.users = users;
         this.refreshTokens = refreshTokens;
         this.refreshTtlSeconds = refreshTtlSeconds;
         this.refreshCookieSecure = refreshCookieSecure;
+        this.refreshCookieSameSite = refreshCookieSameSite;
     }
 
     @PostMapping("/auth/register")
@@ -85,7 +88,7 @@ public class AuthController {
         ResponseCookie expiredCookie = ResponseCookie.from("pairly_refresh", "")
                 .httpOnly(true)
                 .secure(refreshCookieSecure && servletRequest.isSecure())
-                .sameSite("Lax")
+                .sameSite(refreshCookieSameSite)
                 .path("/api/v1/auth")
                 .maxAge(Duration.ZERO)
                 .build();
@@ -104,7 +107,7 @@ public class AuthController {
         ResponseCookie cookie = ResponseCookie.from("pairly_refresh", refreshToken)
                 .httpOnly(true)
                 .secure(refreshCookieSecure && servletRequest.isSecure())
-                .sameSite("Lax")
+                .sameSite(refreshCookieSameSite)
                 .path("/api/v1/auth")
                 .maxAge(Duration.ofSeconds(refreshTtlSeconds))
                 .build();

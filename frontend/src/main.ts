@@ -12,12 +12,13 @@ import { AuthResponse } from './app/core/auth.models';
 import { authReducer } from './app/features/auth/state/auth.reducer';
 import { AuthEffects } from './app/features/auth/state/auth.effects';
 import * as AuthActions from './app/features/auth/state/auth.actions';
+import { apiBaseUrlInterceptor } from './app/core/api-base-url.interceptor';
 import { authTokenInterceptor } from './app/core/auth-token.interceptor';
 
 bootstrapApplication(AppComponent, {
   providers: [
     provideAnimations(),
-    provideHttpClient(withInterceptors([authTokenInterceptor])),
+    provideHttpClient(withInterceptors([apiBaseUrlInterceptor, authTokenInterceptor])),
     provideAppInitializer(() => {
       const http = inject(HttpClient);
       const store = inject(Store);

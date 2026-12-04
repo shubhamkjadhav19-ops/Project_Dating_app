@@ -18,6 +18,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { Client } from '@stomp/stompjs';
 import { Subscription } from 'rxjs';
 import { PresenceClientService } from '../../core/presence-client.service';
+import { webSocketUrl } from '../../core/api-config';
 import { selectAccessToken, selectCurrentUser } from '../auth/state/auth.selectors';
 import { ChatMessage, isChatMessage, isChatReadReceipt, MatchSummary, MatchedProfile } from './chat.models';
 import { Profile } from '../profile/profile.models';
@@ -649,9 +650,8 @@ export class ChatPageComponent implements OnInit, OnDestroy {
       void this.client.deactivate();
       this.client = null;
     }
-    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
     const client = new Client({
-      brokerURL: `${protocol}//${window.location.host}/ws`,
+      brokerURL: webSocketUrl(),
       connectHeaders: { Authorization: `Bearer ${token}` },
       reconnectDelay: 5000,
       heartbeatIncoming: 10000,

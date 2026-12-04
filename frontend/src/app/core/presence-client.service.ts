@@ -1,5 +1,6 @@
 import { Injectable, signal } from '@angular/core';
 import { Client } from '@stomp/stompjs';
+import { webSocketUrl } from './api-config';
 
 interface PresenceUpdate {
   userId: string;
@@ -26,9 +27,8 @@ export class PresenceClientService {
       return;
     }
 
-    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
     const client = new Client({
-      brokerURL: `${protocol}//${window.location.host}/ws`,
+      brokerURL: webSocketUrl(),
       connectHeaders: { Authorization: `Bearer ${token}` },
       reconnectDelay: 5000,
       heartbeatIncoming: 10000,
